@@ -1,0 +1,105 @@
+.panel {
+  height: 100%;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.placeholder {
+  flex: 1;
+  text-align: center;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.placeholder p {
+  font-size: 13px;
+}
+
+.sub {
+  font-size: 11px !important;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* Tab bar */
+.tabBar {
+  display: flex;
+  align-items: center;
+  background: var(--bg-secondary);
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.tab.active {
+  color: var(--text-bright);
+  background: var(--bg-active);
+}
+
+.closeBtn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  padding: 2px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.closeBtn:hover {
+  color: var(--error);
+  background: var(--bg-hover);
+}
+
+.addBtn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  color: var(--text-muted);
+  border-radius: 4px;
+  margin-left: 4px;
+  transition: all 0.15s ease;
+}
+
+.addBtn:hover {
+  color: var(--text-bright);
+  background: var(--bg-hover);
+}
+
+/* Terminal container */
+.termContainer {
+  flex: 1;
+  overflow: hidden;
+  padding: 4px 0 4px 8px;
+}

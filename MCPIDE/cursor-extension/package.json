@@ -1,0 +1,141 @@
+{
+  "name": "task-bridge-cursor",
+  "displayName": "Task Bridge",
+  "description": "Cursor control panel for the local MCP Task Bridge backend.",
+  "version": "0.1.0",
+  "publisher": "yang-local",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yangweishi223/yang.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onView:taskBridge.control",
+    "onCommand:taskBridge.focus",
+    "onCommand:taskBridge.startBackend",
+    "onCommand:taskBridge.stopBackend",
+    "onCommand:taskBridge.restartBackend",
+    "onCommand:taskBridge.refresh",
+    "onCommand:taskBridge.registerMcp",
+    "onCommand:taskBridge.unregisterMcp",
+    "onCommand:taskBridge.copyActivationPrompt",
+    "onCommand:taskBridge.openBackendLog"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "taskBridge",
+          "title": "Task Bridge",
+          "icon": "media/task-bridge.svg"
+        }
+      ]
+    },
+    "views": {
+      "taskBridge": [
+        {
+          "type": "webview",
+          "id": "taskBridge.control",
+          "name": "Control Panel"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "taskBridge.focus",
+        "title": "Task Bridge: Focus Panel"
+      },
+      {
+        "command": "taskBridge.startBackend",
+        "title": "Task Bridge: Start Backend"
+      },
+      {
+        "command": "taskBridge.stopBackend",
+        "title": "Task Bridge: Stop Backend"
+      },
+      {
+        "command": "taskBridge.restartBackend",
+        "title": "Task Bridge: Restart Backend"
+      },
+      {
+        "command": "taskBridge.refresh",
+        "title": "Task Bridge: Refresh State"
+      },
+      {
+        "command": "taskBridge.registerMcp",
+        "title": "Task Bridge: Register MCP"
+      },
+      {
+        "command": "taskBridge.unregisterMcp",
+        "title": "Task Bridge: Unregister MCP"
+      },
+      {
+        "command": "taskBridge.copyActivationPrompt",
+        "title": "Task Bridge: Copy Activation Prompt"
+      },
+      {
+        "command": "taskBridge.openBackendLog",
+        "title": "Task Bridge: Open Backend Log"
+      }
+    ],
+    "configuration": {
+      "title": "Task Bridge",
+      "properties": {
+        "taskBridge.port": {
+          "type": "number",
+          "default": 8765,
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Port used by the local Task Bridge backend."
+        },
+        "taskBridge.autoStartBackend": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically start the backend when the extension activates."
+        },
+        "taskBridge.autoInstallDependencies": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run pip install -r requirements.txt before the backend starts."
+        },
+        "taskBridge.autoRegisterMcp": {
+          "type": "boolean",
+          "default": true,
+          "description": "Register the task-bridge MCP server after the backend becomes healthy."
+        },
+        "taskBridge.pythonCommand": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Python command override, for example python, python3, or py."
+        },
+        "taskBridge.mcpServerName": {
+          "type": "string",
+          "default": "task-bridge",
+          "description": "Name used when registering the MCP server in Cursor."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "prepare-runtime": "node ./scripts/prepare-runtime.mjs",
+    "setup:webview": "npm --prefix ./webview-src install",
+    "build:webview": "npm --prefix ./webview-src install && npm --prefix ./webview-src run build && node ./scripts/prepare-webview.mjs",
+    "compile": "tsc -p ./tsconfig.json",
+    "build": "npm run prepare-runtime && npm run build:webview && npm run compile",
+    "watch": "tsc -watch -p ./tsconfig.json",
+    "package:vsix": "npm run build && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.30",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^2.31.1",
+    "typescript": "^5.9.3"
+  }
+}

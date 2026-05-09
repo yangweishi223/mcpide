@@ -1,0 +1,100 @@
+# electron-builder configuration
+# https://www.electron.build/configuration
+
+appId: com.mcptaskbridge.app
+productName: MCP Task Bridge
+copyright: Copyright © 2026
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - electron-dist/**/*.js
+  - electron-dist/**/*.js.map
+  - electron/preload.cjs
+  - frontend/dist/**/*
+  - shared/**/*
+  - "!**/*.ts"
+  - "!**/node_modules/.cache/**"
+  - "!**/__pycache__/**"
+  - "!**/.uploads/**"
+  - "!**/.git/**"
+
+# Rebuild native modules (node-pty)
+nodeGypRebuild: false
+npmRebuild: true
+
+# ── Windows ──
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: "MCP-Task-Bridge-${version}-win-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: MCP Task Bridge
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  # license: LICENSE  # Uncomment when LICENSE file is added
+
+# ── macOS ──
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  icon: build/icon.icns
+  category: public.app-category.developer-tools
+  artifactName: "MCP-Task-Bridge-${version}-mac-${arch}.${ext}"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+
+dmg:
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+
+# ── Linux ──
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  icon: build/icon.png
+  category: Development
+  artifactName: "MCP-Task-Bridge-${version}-linux-${arch}.${ext}"
+  desktop:
+    Name: MCP Task Bridge
+    Comment: Desktop IDE powered by Electron + Copilot
+    Terminal: false
+
+# ── Extra Resources (Python backend) ──
+extraResources:
+  - from: backend
+    to: backend
+    filter:
+      - "**/*"
+      - "!**/__pycache__/**"
+      - "!**/*.pyc"
+  - from: server.py
+    to: server.py
+  - from: requirements.txt
+    to: requirements.txt
+
+# ── Publish (auto-update) ──
+publish:
+  provider: generic
+  url: ""

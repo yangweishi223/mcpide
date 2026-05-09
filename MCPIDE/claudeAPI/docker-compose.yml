@@ -1,0 +1,45 @@
+# claudeAPI Docker Compose
+# Usage:
+#   docker compose up -d          # 启动服务
+#   docker compose logs -f        # 查看日志
+#   docker compose down           # 停止服务
+
+services:
+  claudeapi:
+    build: .
+    container_name: claudeapi
+    restart: unless-stopped
+    ports:
+      - "${PROXY_PORT:-9000}:9000"
+    environment:
+      - PROXY_HOST=0.0.0.0
+      - PROXY_PORT=9000
+      - PROXY_DEFAULT_MODE=${PROXY_DEFAULT_MODE:-proxy}
+      - PROXY_ANTHROPIC_API_KEY=${PROXY_ANTHROPIC_API_KEY:-}
+      - PROXY_ANTHROPIC_BASE_URL=${PROXY_ANTHROPIC_BASE_URL:-https://api.anthropic.com}
+      - PROXY_OPENAI_API_KEY=${PROXY_OPENAI_API_KEY:-}
+      - PROXY_OPENAI_BASE_URL=${PROXY_OPENAI_BASE_URL:-https://api.openai.com}
+      - PROXY_API_KEYS=${PROXY_API_KEYS:-}
+      - PROXY_LOG_DIR=logs
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Optional: echo agent for bridge mode testing
+  # Uncomment to auto-start alongside the server
+  # agent:
+  #   build: .
+  #   container_name: claudeapi-agent
+  #   restart: unless-stopped
+  #   command: ["python", "agent_simple.py"]
+  #   environment:
+  #     - CLAUDEAPI_URL=http://claudeapi:9000
+  #   depends_on:
+  #     claudeapi:
+  #       condition: service_healthy

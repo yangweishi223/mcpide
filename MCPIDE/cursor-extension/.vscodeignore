@@ -1,0 +1,12 @@
+src/**
+scripts/**
+webview-src/**
+tsconfig.json
+**/*.map
+**/*.ts
+!dist/**
+!media/**
+!runtime/**
+!webview-dist/**
+dist/*.map
+dist/**/*.map

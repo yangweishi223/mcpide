@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude API Chat</title>
+<style>
+  :root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-input: #0f3460;
+    --bg-user: #533483;
+    --bg-assistant: #1a1a3e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --accent: #e94560;
+    --accent-hover: #ff6b81;
+    --border: #2a2a4e;
+    --scrollbar: #333366;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .header .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #666;
+  }
+  .status-dot.connected { background: #00ff88; }
+  .status-dot.disconnected { background: #ff4444; }
+
+  /* Settings bar */
+  .settings {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .settings label {
+    color: var(--text-secondary);
+  }
+  .settings input, .settings select {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+  .settings input:focus, .settings select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  #endpoint-input { width: 280px; }
+  #model-input { width: 200px; }
+
+  /* Messages area */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .messages::-webkit-scrollbar { width: 6px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 3px; }
+
+  .message {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    line-height: 1.6;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .message.user {
+    align-self: flex-end;
+    background: var(--bg-user);
+    border-bottom-right-radius: 2px;
+  }
+  .message.assistant {
+    align-self: flex-start;
+    background: var(--bg-assistant);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 2px;
+  }
+  .message.system {
+    align-self: center;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    padding: 4px 12px;
+  }
+  .message.error {
+    align-self: center;
+    background: rgba(233, 69, 96, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(233, 69, 96, 0.3);
+    font-size: 13px;
+  }
+
+  .message .role-tag {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Typing indicator */
+  .typing {
+    display: flex;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .typing span {
+    width: 6px;
+    height: 6px;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    animation: bounce 1.4s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* Input area */
+  .input-area {
+    display: flex;
+    padding: 12px 20px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    gap: 8px;
+  }
+  .input-area textarea {
+    flex: 1;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: none;
+    min-height: 44px;
+    max-height: 200px;
+    line-height: 1.5;
+  }
+  .input-area textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .input-area textarea::placeholder {
+    color: var(--text-secondary);
+  }
+  .input-area button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .input-area button:hover { background: var(--accent-hover); }
+  .input-area button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Footer */
+  .footer {
+    padding: 6px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>▶ Claude API Chat</h1>
+  <div class="status">
+    <span class="status-dot" id="status-dot"></span>
+    <span id="status-text">Checking...</span>
+  </div>
+</div>
+
+<div class="settings">
+  <label>Endpoint:</label>
+  <input id="endpoint-input" type="text" value="http://127.0.0.1:9000" />
+  <label>Model:</label>
+  <input id="model-input" type="text" value="claude-sonnet-4-20250514" />
+  <label>Mode:</label>
+  <select id="format-select">
+    <option value="anthropic">Anthropic (/v1/messages)</option>
+    <option value="openai">OpenAI (/v1/chat/completions)</option>
+  </select>
+  <label>
+    <input type="checkbox" id="stream-check" /> Stream
+  </label>
+</div>
+
+<div class="messages" id="messages">
+  <div class="message system">欢迎使用 Claude API Chat — 连接到你的 claudeAPI 代理服务</div>
+</div>
+
+<div class="input-area">
+  <textarea id="input" placeholder="输入消息... (Shift+Enter 换行, Enter 发送)" rows="1"></textarea>
+  <button id="send-btn" onclick="sendMessage()">发送</button>
+</div>
+
+<div class="footer">
+  claudeAPI Proxy Chat Client · Bridge / Proxy Mode
+</div>
+
+<script>
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('send-btn');
+const statusDot = document.getElementById('status-dot');
+const statusText = document.getElementById('status-text');
+const endpointInput = document.getElementById('endpoint-input');
+const modelInput = document.getElementById('model-input');
+const formatSelect = document.getElementById('format-select');
+const streamCheck = document.getElementById('stream-check');
+
+let conversationHistory = [];
+let isSending = false;
+
+// Auto-resize textarea
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + 'px';
+});
+
+// Enter to send, Shift+Enter for newline
+inputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+function addMessage(role, content, isError = false) {
+  const div = document.createElement('div');
+  div.className = `message ${isError ? 'error' : role}`;
+  if (role === 'user' || role === 'assistant') {
+    div.innerHTML = `<div class="role-tag">${role === 'user' ? '👤 You' : '🤖 Assistant'}</div>${escapeHtml(content)}`;
+  } else {
+    div.textContent = content;
+  }
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return div;
+}
+
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'message assistant';
+  div.id = 'typing-indicator';
+  div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+async function checkHealth() {
+  try {
+    const r = await fetch(`${endpointInput.value}/health`);
+    const data = await r.json();
+    statusDot.className = 'status-dot connected';
+    let info = `${data.mode} mode`;
+    if (data.agent_alive !== undefined) {
+      info += data.agent_alive ? ' · Agent ✓' : ' · Agent ✗';
+    }
+    statusText.textContent = info;
+  } catch {
+    statusDot.className = 'status-dot disconnected';
+    statusText.textContent = 'Disconnected';
+  }
+}
+
+async function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text || isSending) return;
+
+  isSending = true;
+  sendBtn.disabled = true;
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  const format = formatSelect.value;
+  const model = modelInput.value;
+  const endpoint = endpointInput.value;
+  const stream = streamCheck.checked;
+
+  try {
+    let url, body, headers;
+
+    if (format === 'anthropic') {
+      url = `${endpoint}/v1/messages`;
+      body = {
+        model: model,
+        max_tokens: 4096,
+        stream: stream,
+        messages: conversationHistory,
+      };
+      headers = { 'Content-Type': 'application/json' };
+    } else {
+      url = `${endpoint}/v1/chat/completions`;
+      body = {
+        model: model,
+        max_tokens: 4096,
+        stream: stream,
+        messages: conversationHistory,
+      };
+      headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer placeholder',
+      };
+    }
+
+    if (stream) {
+      await handleStream(url, body, headers, format);
+    } else {
+      await handleNonStream(url, body, headers, format);
+    }
+
+  } catch (err) {
+    removeTyping();
+    addMessage('error', `Error: ${err.message}`, true);
+  }
+
+  isSending = false;
+  sendBtn.disabled = false;
+  inputEl.focus();
+  checkHealth();
+}
+
+async function handleNonStream(url, body, headers, format) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: headers,
+    body: JSON.stringify(body),
+  });
+
+  const data = await r.json();
+  removeTyping();
+
+  let content = '';
+  if (format === 'anthropic') {
+    if (data.type === 'error') {
+      addMessage('error', `API Error: ${data.error?.message || JSON.stringify(data.error)}`, true);
+      return;
+    }
+    content = (data.content || []).map(b => b.text || '').join('');
+  } else {
+    if (data.error) {
+      addMessage('error', `API Error: ${data.error?.message || JSON.stringify(data.error)}`, true);
+      return;
+    }
+    content = data.choices?.[0]?.message?.content || '';
+  }
+
+  addMessage('assistant', content);
+  conversationHistory.push({ role: 'assistant', content: content });
+}
+
+async function handleStream(url, body, headers, format) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: headers,
+    body: JSON.stringify(body),
+  });
+
+  removeTyping();
+  const msgDiv = addMessage('assistant', '');
+  let fullContent = '';
+
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() || '';
+
+    for (const line of lines) {
+      if (line.startsWith('data: ')) {
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(data);
+          let delta = '';
+
+          if (format === 'anthropic') {
+            if (parsed.type === 'content_block_delta') {
+              delta = parsed.delta?.text || '';
+            }
+          } else {
+            delta = parsed.choices?.[0]?.delta?.content || '';
+          }
+
+          if (delta) {
+            fullContent += delta;
+            msgDiv.innerHTML = `<div class="role-tag">🤖 Assistant</div>${escapeHtml(fullContent)}`;
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+          }
+        } catch {}
+      }
+    }
+  }
+
+  conversationHistory.push({ role: 'assistant', content: fullContent });
+}
+
+// Initial health check + periodic
+checkHealth();
+setInterval(checkHealth, 10000);
+inputEl.focus();
+</script>
+</body>
+</html>

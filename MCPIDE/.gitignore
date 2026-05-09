@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+release/
+electron-dist/
+electron/**/*.js
+electron/**/*.js.map
+!electron/preload.cjs
+cursor-extension/dist/
+cursor-extension/runtime/
+cursor-extension/webview-dist/
+cursor-extension/webview-src/dist/
+cursor-extension/*.vsix
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+backend/temp_images/
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+
+# Logs
+logs/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.suo
+*.sw?
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Package lock (frontend has its own)
+# package-lock.json

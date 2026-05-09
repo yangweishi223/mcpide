@@ -1,0 +1,98 @@
+.root {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  color: var(--text-muted, #6e7681);
+  font-size: 13px;
+}
+
+.emptyIcon {
+  opacity: 0.4;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.table th {
+  padding: 5px 8px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted, #6e7681);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--bg-secondary, #252526);
+  border-bottom: 1px solid var(--border, #3c3c3c);
+  white-space: nowrap;
+}
+
+.table th:nth-child(1) { width: 76px; }
+.table th:nth-child(2) { width: 64px; }
+.table th:nth-child(4) { width: 90px; }
+.table th:nth-child(5) { width: 90px; }
+
+.table td {
+  padding: 5px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border, #2d2d2d);
+  color: var(--text-primary, #cccccc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row:hover td {
+  background: var(--row-hover, #2a2d2e);
+}
+
+.taskId {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-secondary, #858585);
+}
+
+.content {
+  color: var(--text-secondary, #9d9d9d);
+}
+
+.time {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-muted, #6e7681);
+  white-space: nowrap;
+}
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge.queued    { color: #d29922; background: rgba(210,153,34,.15); }
+.badge.assigned  { color: #79c0ff; background: rgba(121,192,255,.15); }
+.badge.completed { color: #3fb950; background: rgba(63,185,80,.15); }
+.badge.stalled   { color: #f85149; background: rgba(248,81,73,.15); }
+.badge.cancelled { color: #858585; background: rgba(133,133,133,.15); }

@@ -1,0 +1,52 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.panelHeader {
+  height: var(--panel-header-height);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 16px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.panelTab {
+  background: transparent;
+  padding: 5px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid transparent;
+}
+.panelTabActive {
+  color: var(--text-bright);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.panelTabInactive {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.panelWrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+.panelBody {
+  flex: 1;
+  overflow: hidden;
+}
+.sidebarPlaceholder {
+  padding: 20px;
+  color: var(--text-muted);
+  font-size: 12px;
+}

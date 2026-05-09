@@ -1,0 +1,38 @@
+{
+  "name": "mcp-task-bridge",
+  "version": "1.0.0",
+  "description": "MCP Task Bridge — Desktop IDE powered by Electron + Copilot",
+  "private": true,
+  "type": "module",
+  "main": "electron-dist/main.js",
+  "scripts": {
+    "dev:frontend": "cd frontend && npx vite --host",
+    "build:frontend": "cd frontend && cross-env ELECTRON_BUILD=1 npx vite build",
+    "compile:electron": "npx tsc -p tsconfig.electron.json",
+    "dev:electron": "npm run build:frontend && npm run compile:electron && cross-env NODE_ENV=development npx electron .",
+    "dev:hot": "cross-env VITE_DEV_SERVER_URL=http://localhost:5173/ide/ npm run compile:electron && npx electron .",
+    "build": "npm run build:frontend && npm run compile:electron && npx electron-builder",
+    "build:win": "npm run build:frontend && npm run compile:electron && npx electron-builder --win",
+    "build:mac": "npm run build:frontend && npm run compile:electron && npx electron-builder --mac",
+    "build:linux": "npm run build:frontend && npm run compile:electron && npx electron-builder --linux",
+    "build:dir": "npm run build:frontend && npm run compile:electron && npx electron-builder --dir",
+    "postinstall": "cd frontend && npm install",
+    "rebuild:pty": "npx @electron/rebuild -m . -w node-pty"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.6.0",
+    "cross-env": "^7.0.3",
+    "electron": "^31.7.7",
+    "electron-builder": "24.13.3",
+    "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0"
+  },
+  "optionalDependencies": {
+    "node-pty": "^1.0.0"
+  },
+  "build": {
+    "extends": "electron-builder.yml"
+  }
+}

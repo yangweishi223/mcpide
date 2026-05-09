@@ -1,0 +1,30 @@
+[Unit]
+Description=claudeAPI Proxy Server
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/claudeapi
+EnvironmentFile=/opt/claudeapi/.env
+ExecStart=/opt/claudeapi/.venv/bin/python run.py --host 0.0.0.0 --port 9000
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/claudeapi/data /opt/claudeapi/logs
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=claudeapi
+
+[Install]
+WantedBy=multi-user.target
